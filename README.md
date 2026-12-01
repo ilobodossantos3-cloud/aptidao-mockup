@@ -1,8 +1,8 @@
-# Mockup – Verificação de Aptidão Laboral (Angola)
+# Mockup – Aptidão Laboral (Angola)
 
-Mockup simples em **Next.js** para fazer a triagem da aptidão laboral de um candidato ou trabalhador.
+Mockup em **Next.js** para registar e acompanhar a aptidão laboral dos trabalhadores: verificações, Atestados de Aptidão Laboral (AAL), Fichas de Encaminhamento, validades e homologação.
 
-> ⚠ É só um mockup de apoio/triagem. **Não substitui** a avaliação presencial do Médico do Trabalho.
+> ⚠ É um mockup de apoio/triagem. **Não substitui** a avaliação presencial do Médico do Trabalho.
 
 ## Como abrir
 Precisa do Node.js 20.9 ou mais recente.
@@ -14,23 +14,33 @@ npm run dev        # abre em http://localhost:3000
 
 Versão de produção: `npm run build` e depois `npm start`.
 
-## Como usar
-1. Carregue num dos **exemplos rápidos** no topo, ou preencha o formulário à mão:
-   - **1. Trabalhador apto:** exame periódico em dia e parecer "Apto".
-   - **2. Admissão com coisas em falta:** zona mineira, 50 anos, ainda sem exame e com complementares pendentes.
-   - **3. Retorno com queixas:** 40 dias de ausência, exames alterados e encaminhamento para especialidades.
-2. Carregue em **"Verificar Aptidão e O que Falta"**.
-3. Aparecem:
-   - o **estado**: Apto / Apto com restrições / Inapto / Inapto até nova avaliação clínica / Pendente;
-   - a lista **"O que falta"** (a verde, o que já está em ordem);
-   - a **pré-visualização** do Atestado de Aptidão Laboral (Anexo II) e/ou da Ficha de Encaminhamento, que pode imprimir.
+Os dados ficam só no browser (localStorage). Os dados de exemplo são calculados a partir de hoje. "Repor dados de exemplo", no rodapé, apaga o que foi registado.
 
-Atalho: `http://localhost:3000/?exemplo=2` abre o exemplo 2 já preenchido e verificado.
+## Ecrãs
+- **Início** (`/`): AAL vencidos e a vencer (30/60/90 dias), verificações por concluir e encaminhamentos sem resposta. Pode filtrar por empresa.
+- **Trabalhadores** (`/trabalhadores`): o registo de trabalhadores.
+  - Pesquisa, filtros e separadores de validade (válido, a vencer, vencido, sem AAL válido).
+  - Botão "Novo trabalhador".
+  - Importação de uma lista CSV com as colunas `Nome;Data de nascimento;N.º;Empresa;Função`.
+- **Ficha do trabalhador** (`/trabalhadores/[id]`): estado actual, histórico de exames com os documentos, encaminhamentos e dados.
+  - "Registar resposta" marca as especialidades já observadas e guarda a conclusão e os anexos.
+  - `?resposta=ENC-…` abre logo esse registo.
+- **Verificação** (`/verificacao`): o formulário, com o resultado ao vivo ao lado.
+  - O resultado separa o que bloqueia o parecer, o que há a tratar, os próximos passos e o que está em ordem.
+  - "Guardar" guarda a verificação como rascunho; ela aparece em "Por concluir" no Início.
+  - "Emitir AAL" só fica disponível sem pendências e cria o AAL (mais a Ficha de Encaminhamento, se houver especialidades).
+  - Parâmetros: `?trabalhador=t205`, `?exame=…` (continuar um rascunho) ou `?exemplo=1|2|3`.
+- **Documentos** (`/documentos`): os AAL e as fichas emitidos.
+  - Homologação do AAL (por submeter → submetido → homologado, art. 30.º n.º 3) e estado da resposta das fichas.
+  - Exportação da lista em CSV.
+- **Documento** (`/documentos/[id]`):
+  - AAL: escolhe-se a via (1.ª para os RH, 2.ª para o trabalhador); "Imprimir 2 vias" imprime uma folha por via.
+  - Ficha de Encaminhamento: editável, imprime no modelo **GMST** (meia folha, 2 vias) ou **Saúde 28** (folha inteira).
 
 ## Verificar erros
 ```bash
 npm run lint       # ESLint com as regras do Next.js
-npm test           # testes das regras (node --test)
+npm test           # testes das regras e dos dados (node --test)
 npm run build      # build de produção
 ```
 
@@ -51,12 +61,19 @@ npm run build      # build de produção
 - **Encaminhamento:** campos das fichas da GMST e do Centro Médico SAÚDE 28.
 
 Simplificações: os feriados não contam no cálculo dos dias úteis e os dados não são guardados.
+Simplificações:
+- Os feriados não contam no cálculo dos dias úteis.
+- Os dados ficam só no browser.
+- Dos anexos fica guardado apenas o nome do ficheiro.
+- Os logótipos das fichas são marcadores, até haver os ficheiros da clínica.
 
 ## Ficheiros
-- `app/page.js`: página principal (lê o `?exemplo=N`)
-- `app/layout.js` e `app/globals.css`: layout e estilo simples
-- `components/Verificador.js`: formulário e resultado (corre no browser)
-- `components/Documentos.js`: pré-visualização do AAL e da Ficha de Encaminhamento
-- `lib/regras.js`: regras do decreto, listas e exemplos (JavaScript puro, sem React)
-- `tests/regras.test.mjs`: testes das regras
-- `tirar-screenshots.sh`: arranca o servidor e tira screenshots dos 4 ecrãs para `screenshots/` (precisa do Google Chrome)
+- `lib/regras.js`: regras do decreto. Cada item do resultado tem um tipo e a secção do formulário a que pertence.
+- `lib/dados.js`: dados de exemplo, validade (válido, a vencer, vencido), numeração dos documentos, importação CSV e estados.
+- `lib/armazem.js`: os dados no localStorage e as acções (guardar, emitir, marcar homologação, registar resposta).
+- `app/`: as páginas.
+- `components/`:
+  - `Verificador.js`, `Inicio.js`, `ListaTrabalhadores.js`, `FichaTrabalhador.js`, `ListaDocumentos.js`, `Documento.js`: um por ecrã.
+  - `Papeis.js`: AAL e fichas em papel.
+  - `ui.js`: peças comuns.
+- Desenho: Figma "Aptidão Laboral · Ecrãs (agent/vision)".

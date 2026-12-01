@@ -23,7 +23,12 @@ Versão de produção: `npm run build` (gera a pasta `dist/`) e depois `npm run 
 3. Aparecem:
    - o **estado**: Apto / Apto com restrições / Inapto / Inapto até nova avaliação clínica / Pendente;
    - a lista **"O que falta"** (a verde, o que já está em ordem);
-   - a **pré-visualização** do Atestado de Aptidão Laboral (Anexo II) e/ou da Ficha de Encaminhamento, que pode imprimir.
+   - a **pré-visualização** do Atestado de Aptidão Laboral (Anexo II) e/ou da Ficha de Encaminhamento.
+4. **Impressão:**
+   - O **AAL só pode ser impresso se o trabalhador estiver apto** (com ou sem restrições) **e não faltar nada**.
+   - Caso contrário, o botão "Imprimir AAL" fica desactivado, aparece o motivo e o atestado é marcado como rascunho. Também não sai com Ctrl+P.
+   - Os avisos (ex.: "avaliar necessidade de exames complementares") não bloqueiam a impressão.
+   - A **Ficha de Encaminhamento** pode sempre ser impressa, porque serve precisamente para os casos de queixas ou de trabalhador não apto.
 
 Atalho: `http://localhost:5173/?exemplo=2` abre o exemplo 2 já preenchido e verificado.
 

@@ -88,3 +88,47 @@ test("formulário vazio fica pendente e não rebenta", () => {
   assert.equal(r.estado, "pendente");
   assert.ok(r.falta.length > 0);
 });
+
+// ---------- Impressão do AAL: só apto e sem nada em falta ----------
+
+test("exemplo 1 (apto, tudo preenchido) pode imprimir; exemplos 2 e 3 não", () => {
+  const r1 = avaliar(prepararDados(exemplo(1)));
+  assert.equal(r1.podeImprimir, true);
+  assert.equal(r1.falta.length, 0);
+  assert.equal(r1.passos.length, 3); // duplicado, homologação, ficha clínica
+  for (const n of [2, 3]) {
+    const r = avaliar(prepararDados(exemplo(n)));
+    assert.equal(r.podeImprimir, false);
+    assert.equal(r.passos.length, 0);
+    assert.equal(r.motivoBloqueio, "o trabalhador não está apto");
+  }
+});
+
+test("inapto (parecer do médico) não pode imprimir", () => {
+  const r = avaliarForm({ ...BASE, nascimento: anosAtras(30), modalidade: "retorno", diasAusencia: "5", parecer: "inapto" });
+  assert.equal(r.estado, "inapto");
+  assert.equal(r.podeImprimir, false);
+});
+
+test("apto mas sem n.º OMA não pode imprimir (documento em falta)", () => {
+  const r = avaliarForm({ ...BASE, oma: "", nascimento: anosAtras(30), modalidade: "retorno", diasAusencia: "5", parecer: "apto" });
+  assert.equal(r.estado, "apto");
+  assert.equal(r.podeImprimir, false);
+  assert.equal(r.motivoBloqueio, "há 1 item em falta");
+});
+
+test("apto com restrições: só imprime depois de descrever as restrições", () => {
+  const sem = avaliarForm({ ...BASE, nascimento: anosAtras(30), modalidade: "retorno", diasAusencia: "5", parecer: "restricoes" });
+  assert.equal(sem.podeImprimir, false);
+  const com = avaliarForm({ ...BASE, nascimento: anosAtras(30), modalidade: "retorno", diasAusencia: "5", parecer: "restricoes", recomendacoes: "Evitar trabalho em altura" });
+  assert.equal(com.podeImprimir, true);
+});
+
+test("avisos (risco elevado sem complementares) não bloqueiam a impressão", () => {
+  const r = avaliarForm({
+    ...BASE, nascimento: anosAtras(30), modalidade: "retorno", diasAusencia: "5", parecer: "apto",
+    riscos: ["Trabalho hiperbárico"], complementares: "naoNecessarios",
+  });
+  assert.equal(r.avisos.length, 1);
+  assert.equal(r.podeImprimir, true);
+});

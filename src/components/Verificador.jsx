@@ -251,11 +251,19 @@ export default function Verificador({ exemploInicial }) {
   );
 }
 
-// Zona do resultado: estado, "O que falta" e pré-visualização do documento
+// Imprime só um dos documentos ("aal" ou "encaminhamento").
+// O atributo data-imprimir no <html> diz ao CSS de impressão o que esconder.
+function imprimir(qual) {
+  const raiz = document.documentElement;
+  raiz.dataset.imprimir = qual;
+  window.addEventListener("afterprint", () => delete raiz.dataset.imprimir, { once: true });
+  window.print();
+}
+
+// Zona do resultado: estado, "O que falta", pré-visualização e impressão
 function Resultado({ d, r, refSecao }) {
   // Ficha de Encaminhamento quando há queixas ou especialidade indicada
   const mostrarEncaminhamento = r.encaminhar || d.queixas;
-  const pendente = r.estado === "pendente";
 
   return (
     <section className="cartao resultado" ref={refSecao}>
@@ -269,16 +277,42 @@ function Resultado({ d, r, refSecao }) {
       <ul className="lista">
         {r.falta.length === 0 && <li className="ok">Nada em falta.</li>}
         {r.falta.map((f) => <li key={f} className="falta">{f}</li>)}
+        {r.avisos.map((a) => <li key={a} className="aviso-item">{a}</li>)}
         {r.ok.map((o) => <li key={o} className="ok">{o}</li>)}
       </ul>
 
+      {r.passos.length > 0 && (
+        <>
+          <h3>Depois de imprimir o AAL</h3>
+          <ol className="passos">
+            {r.passos.map((p) => <li key={p}>{p}</li>)}
+          </ol>
+        </>
+      )}
+
       <h3>Pré-visualização do documento</h3>
       {mostrarEncaminhamento && <FichaEncaminhamento d={d} />}
-      {pendente && <p className="nota">O AAL só pode ser emitido quando não houver pendências. Abaixo, o rascunho:</p>}
       <Atestado d={d} r={r} />
+      {/* Só aparece no papel se alguém tentar imprimir com Ctrl+P um AAL bloqueado */}
+      {!r.podeImprimir && (
+        <p className="so-impressao">AAL não disponível para impressão: {r.motivoBloqueio}.</p>
+      )}
 
+      {!r.podeImprimir && (
+        <p className="bloqueio" role="note">
+          <b>Impressão do AAL bloqueada:</b> {r.motivoBloqueio}. O atestado só pode ser impresso
+          quando o trabalhador estiver apto e não faltar nada.
+        </p>
+      )}
       <div className="accoes">
-        <button type="button" className="botao secundario" onClick={() => window.print()}>Imprimir documento</button>
+        {mostrarEncaminhamento && (
+          <button type="button" className="botao secundario" onClick={() => imprimir("encaminhamento")}>
+            Imprimir Ficha de Encaminhamento
+          </button>
+        )}
+        <button type="button" className="botao principal" disabled={!r.podeImprimir} onClick={() => imprimir("aal")}>
+          Imprimir AAL
+        </button>
       </div>
     </section>
   );

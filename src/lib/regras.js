@@ -157,10 +157,18 @@ export function periodicidadeMeses(idade, temRisco) {
   return 24;                                     // 18 a 45 anos: de 2 em 2 anos
 }
 
-// Avalia os dados e devolve { estado, falta[], ok[], validade, encaminhar, meses }
+// Avalia os dados e devolve:
+//   estado        - apto / restricoes / inapto / reavaliar / pendente
+//   falta[]       - o que está em falta (impede a impressão do AAL)
+//   avisos[]      - recomendações que NÃO impedem a impressão
+//   passos[]      - o que fazer depois de imprimir o AAL
+//   ok[]          - o que já está em ordem
+//   podeImprimir  - true só se o trabalhador está apto e não falta nada
+//   motivoBloqueio, validade, encaminhar, meses
 export function avaliar(d) {
   const falta = [];      // coisas que faltam / estão mal
   const bloqueios = [];  // as que impedem qualquer parecer (estado "pendente")
+  const avisos = [];     // recomendações (não bloqueiam)
   const ok = [];         // coisas que estão em ordem
   const h = hoje();
   const temRisco = d.riscos.length > 0 || d.cronica;
@@ -255,7 +263,7 @@ export function avaliar(d) {
   if (temRisco) {
     ok.push("Risco elevado / doença crónica identificado → exames periódicos ANUAIS (art. 28.º d)).");
     if (d.complementares === "naoNecessarios")
-      falta.push("Actividade de risco elevado: avaliar necessidade de exames complementares (critério do Médico do Trabalho).");
+      avisos.push("Actividade de risco elevado: avaliar necessidade de exames complementares (critério do Médico do Trabalho).");
   }
 
   // --- Exames complementares ---
@@ -271,7 +279,7 @@ export function avaliar(d) {
   if (encaminhar)
     falta.push("Encaminhar para consulta de: " + d.especialidades.join(", ") + " (emitir Ficha de Encaminhamento).");
   else if (d.queixas)
-    falta.push("Há queixas registadas — o médico deve decidir se é preciso encaminhar para especialidade.");
+    avisos.push("Há queixas registadas — o médico deve decidir se é preciso encaminhar para especialidade.");
 
   // --- Decidir o estado ---
   let estado;
@@ -292,17 +300,29 @@ export function avaliar(d) {
     falta.push("Falta o parecer do Médico do Trabalho.");
   }
 
-  // --- AAL (art. 30.º) e Ficha Clínica (art. 29.º) ---
-  let validade = null;
-  if (estado !== "pendente") {
-    if (!d.medico || !d.oma) falta.push("Identificar o Médico do Trabalho e o n.º OMA (obrigatório no AAL).");
-    if (estado === "apto" || estado === "restricoes") validade = somarMeses(d.dataExame || h, meses);
-    falta.push("Emitir o Atestado de Aptidão Laboral (AAL) em DUPLICADO: 1.ª via para os RH, 2.ª via ao trabalhador (com protocolo).");
-    falta.push("Submeter o AAL à entidade competente para HOMOLOGAÇÃO (art. 30.º n.º 3).");
-    falta.push("Anotar as observações na Ficha Clínica (guardar pelo menos 20 anos; sem raça/nacionalidade/etnia).");
-  }
+  // --- Dados do médico (obrigatórios no AAL - Anexo II) ---
+  if (estado !== "pendente" && (!d.medico || !d.oma))
+    falta.push("Identificar o Médico do Trabalho e o n.º OMA (obrigatório no AAL).");
 
-  return { estado, falta, ok, validade, encaminhar, meses };
+  // --- Impressão do AAL: só para trabalhador APTO e sem nada em falta ---
+  const apto = estado === "apto" || estado === "restricoes";
+  const podeImprimir = apto && falta.length === 0;
+  let motivoBloqueio = null;
+  if (!apto) motivoBloqueio = "o trabalhador não está apto";
+  else if (!podeImprimir) motivoBloqueio = `há ${falta.length} ${falta.length === 1 ? "item" : "itens"} em falta`;
+
+  const validade = apto ? somarMeses(d.dataExame || h, meses) : null;
+
+  // --- Depois de imprimir: AAL (art. 30.º) e Ficha Clínica (art. 29.º) ---
+  const passos = podeImprimir
+    ? [
+        "Emitir o Atestado de Aptidão Laboral (AAL) em DUPLICADO: 1.ª via para os RH, 2.ª via ao trabalhador (com protocolo).",
+        "Submeter o AAL à entidade competente para HOMOLOGAÇÃO (art. 30.º n.º 3).",
+        "Anotar as observações na Ficha Clínica (guardar pelo menos 20 anos; sem raça/nacionalidade/etnia).",
+      ]
+    : [];
+
+  return { estado, falta, avisos, passos, ok, podeImprimir, motivoBloqueio, validade, encaminhar, meses };
 }
 
 // ---------- Exemplos de preenchimento rápido ----------

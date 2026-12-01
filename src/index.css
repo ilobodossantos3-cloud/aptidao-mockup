@@ -159,9 +159,11 @@ input:focus, select:focus, textarea:focus {
   padding: 11px 22px;
 }
 .botao.principal:hover { background: var(--acento-escuro); }
+.botao:disabled,
+.botao.principal:disabled { opacity: 0.45; cursor: not-allowed; background: #9ca3af; border-color: #9ca3af; color: #fff; }
 .botao.ligacao { border-color: transparent; background: none; color: var(--suave); text-decoration: underline; }
 
-.accoes { display: flex; justify-content: flex-end; margin-top: 4px; }
+.accoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
 /* ---------- Resultado ---------- */
 
@@ -209,6 +211,23 @@ input:focus, select:focus, textarea:focus {
 .lista li.falta::before { content: "✗"; color: var(--acento); }
 .lista li.ok { color: #145c32; }
 .lista li.ok::before { content: "✓"; color: #1e7d45; }
+.lista li.aviso-item { color: #7a5600; }
+.lista li.aviso-item::before { content: "!"; color: #b78103; left: 7px; }
+
+/* Passos depois de imprimir o AAL */
+.passos { margin: 0; padding-left: 22px; font-size: 0.92rem; }
+.passos li { padding: 3px 0; }
+
+/* Aviso de impressão bloqueada */
+.bloqueio {
+  background: #fdecea;
+  border: 1px solid #f3c2bd;
+  color: #8f1d17;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  margin: 0 0 10px;
+}
 
 .nota { font-size: 0.85rem; color: var(--suave); font-style: italic; }
 
@@ -222,6 +241,17 @@ input:focus, select:focus, textarea:focus {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 0.95rem;
 }
+/* AAL bloqueado: rascunho acinzentado */
+.papel.bloqueado { background: #fafafa; color: #6b7280; border-style: dashed; }
+.marca-rascunho {
+  margin: -12px 0 16px;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: #8f1d17;
+}
+.so-impressao { display: none; }
 .papel h4 { text-align: center; margin: 0 0 16px; letter-spacing: 0.03em; }
 .papel .linha { border-bottom: 1px dotted #000; min-width: 120px; display: inline-block; }
 .papel .assinatura { margin-top: 28px; text-align: right; }
@@ -231,7 +261,16 @@ input:focus, select:focus, textarea:focus {
 @media print {
   :root { background: #fff; }
   .topo, .aviso, .exemplos, form, .rodape,
-  .resultado > h2, .resultado > h3, .estado, .lista, .nota, .resultado .accoes { display: none; }
+  .resultado > h2, .resultado > h3, .estado, .lista, .passos, .resultado .accoes { display: none; }
   .cartao.resultado { border: none; padding: 0; }
   .papel { box-shadow: none; border: none; page-break-after: always; }
+
+  /* AAL bloqueado nunca sai no papel (nem com Ctrl+P); sai só a explicação */
+  .papel.bloqueado, .bloqueio { display: none; }
+  .so-impressao { display: block; }
+
+  /* Botões "Imprimir ...": imprime só o documento escolhido */
+  html[data-imprimir="aal"] .papel.encaminhamento,
+  html[data-imprimir="encaminhamento"] .papel.aal,
+  html[data-imprimir="encaminhamento"] .so-impressao { display: none; }
 }

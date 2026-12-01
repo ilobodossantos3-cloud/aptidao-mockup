@@ -1,15 +1,18 @@
 // Testes da interface (React) num browser simulado (jsdom). Correr com: npm test
-import { afterEach, beforeAll, expect, test } from "vitest";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import App from "../src/App.jsx";
 
-// O jsdom não tem scrollIntoView; num browser real existe
+// O jsdom não tem scrollIntoView nem print; num browser real existem
 beforeAll(() => {
   Element.prototype.scrollIntoView = () => {};
+  window.print = vi.fn();
 });
 afterEach(() => {
   cleanup();
   window.history.replaceState({}, "", "/");
+  window.print.mockClear();
+  delete document.documentElement.dataset.imprimir;
 });
 
 const clicar = (nome) => fireEvent.click(screen.getByRole("button", { name: nome }));
@@ -68,4 +71,50 @@ test("?exemplo=3 no endereço abre já verificado", () => {
   window.history.replaceState({}, "", "/?exemplo=3");
   render(<App />);
   expect(screen.getByRole("status").textContent).toContain("ATÉ NOVA AVALIAÇÃO CLÍNICA");
+});
+
+// ---------- Impressão: só apto e sem nada em falta ----------
+
+const botaoAAL = () => screen.getByRole("button", { name: "Imprimir AAL" });
+
+test("apto: 'Imprimir AAL' está activo e imprime só o AAL", () => {
+  render(<App />);
+  clicar(/^1 ·/);
+  verificar();
+  expect(botaoAAL().disabled).toBe(false);
+  expect(screen.queryByRole("note")).toBeNull();
+  expect(screen.queryByText(/RASCUNHO/)).toBeNull();
+  fireEvent.click(botaoAAL());
+  expect(window.print).toHaveBeenCalledTimes(1);
+  expect(document.documentElement.dataset.imprimir).toBe("aal");
+});
+
+test.each([[/^2 ·/], [/^3 ·/]])("exemplo %s (não apto): 'Imprimir AAL' bloqueado", (exemploBotao) => {
+  render(<App />);
+  clicar(exemploBotao);
+  verificar();
+  expect(botaoAAL().disabled).toBe(true);
+  fireEvent.click(botaoAAL());
+  expect(window.print).not.toHaveBeenCalled();
+  expect(screen.getByRole("note").textContent).toContain("o trabalhador não está apto");
+  expect(screen.getByText(/RASCUNHO/)).toBeTruthy();
+});
+
+test("apto mas sem n.º OMA: bloqueado por item em falta", () => {
+  render(<App />);
+  clicar(/^1 ·/);
+  fireEvent.change(screen.getByLabelText("N.º OMA (Ordem dos Médicos de Angola)"), { target: { value: "" } });
+  verificar();
+  expect(screen.getByRole("status").textContent).toContain("APTO");
+  expect(botaoAAL().disabled).toBe(true);
+  expect(screen.getByRole("note").textContent).toContain("há 1 item em falta");
+});
+
+test("exemplo 3: a Ficha de Encaminhamento continua a poder ser impressa", () => {
+  render(<App />);
+  clicar(/^3 ·/);
+  verificar();
+  fireEvent.click(screen.getByRole("button", { name: "Imprimir Ficha de Encaminhamento" }));
+  expect(window.print).toHaveBeenCalledTimes(1);
+  expect(document.documentElement.dataset.imprimir).toBe("encaminhamento");
 });

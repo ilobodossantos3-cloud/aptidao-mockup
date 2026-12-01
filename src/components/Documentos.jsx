@@ -10,9 +10,13 @@ function Campo({ valor }) {
   return valor ? <b>{valor}</b> : <span className="linha" />;
 }
 
+// AAL. Se r.podeImprimir for false, aparece marcado como rascunho e
+// fica de fora da impressão (ver @media print em index.css).
 export function Atestado({ d, r }) {
+  const bloqueado = !r.podeImprimir;
   return (
-    <div className="papel">
+    <div className={bloqueado ? "papel aal bloqueado" : "papel aal"}>
+      {bloqueado && <p className="marca-rascunho">RASCUNHO — não válido, impressão bloqueada</p>}
       <h4>ATESTADO DE APTIDÃO LABORAL</h4>
       <p>
         Atesto para os devidos efeitos, que o Sr.(a) <Campo valor={d.nome} />, empregado n.º{" "}
@@ -46,7 +50,7 @@ export function Atestado({ d, r }) {
 
 export function FichaEncaminhamento({ d }) {
   return (
-    <div className="papel">
+    <div className="papel encaminhamento">
       <h4>FICHA DE ENCAMINHAMENTO DA MEDICINA DO TRABALHO</h4>
       <p>
         Nome: <Campo valor={d.nome} /> &nbsp; Idade: <b>{d.idade ?? "__"}</b>

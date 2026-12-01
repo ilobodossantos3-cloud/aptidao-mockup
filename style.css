@@ -1,0 +1,124 @@
+/* Estilo simples para o mockup - nada de complicado */
+
+body {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 15px;
+  background: #f4f4f4;
+  color: #222;
+}
+
+header {
+  background: #fff;
+  border-left: 6px solid #c00; /* vermelho, lembra a bandeira de Angola */
+  padding: 10px 15px;
+  margin-bottom: 15px;
+}
+header h1 { margin: 0 0 5px; font-size: 24px; }
+header p  { margin: 4px 0; }
+
+.aviso {
+  background: #fff3cd;
+  border: 1px solid #e0c060;
+  padding: 6px;
+  font-size: 14px;
+}
+
+/* Botões de exemplo */
+.exemplos {
+  background: #fff;
+  padding: 10px;
+  margin-bottom: 15px;
+}
+.exemplos button { margin: 3px; }
+
+/* Formulário */
+fieldset {
+  background: #fff;
+  border: 1px solid #ccc;
+  margin-bottom: 12px;
+}
+legend { font-weight: bold; padding: 0 5px; }
+
+label {
+  display: block;
+  margin: 6px 0;
+}
+input[type=text], input[type=date], input[type=number], select, textarea {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  padding: 4px;
+  margin-top: 2px;
+  box-sizing: border-box;
+}
+textarea { max-width: 100%; }
+
+/* Checkboxes em 2 colunas */
+.grelha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 15px;
+  font-size: 14px;
+}
+.grelha label { margin: 2px 0; }
+
+/* Campos extra por modalidade: escondidos até serem necessários */
+.extra { display: none; background: #f8f8f8; padding: 5px 10px; }
+.extra.visivel { display: block; }
+
+button {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+#btnVerificar {
+  font-size: 18px;
+  padding: 10px 20px;
+  background: #c00;
+  color: #fff;
+  border: none;
+}
+
+/* Resultado */
+#resultado {
+  background: #fff;
+  border: 2px solid #333;
+  padding: 10px 15px;
+  margin-top: 20px;
+}
+#estado {
+  font-size: 20px;
+  font-weight: bold;
+  padding: 10px;
+  color: #fff;
+}
+/* Uma cor por estado */
+.est-apto       { background: #2e7d32; }
+.est-restricoes { background: #f9a825; color: #000 !important; }
+.est-inapto     { background: #b71c1c; }
+.est-reavaliar  { background: #e65100; }
+.est-pendente   { background: #616161; }
+
+#falta li { margin: 4px 0; }
+#falta li.ok { color: #2e7d32; list-style: "✔ "; }
+
+/* Documento (AAL / Ficha de Encaminhamento) com ar de papel */
+.papel {
+  border: 1px solid #999;
+  padding: 20px 30px;
+  margin: 10px 0;
+  font-family: "Times New Roman", serif;
+  background: #fffef8;
+}
+.papel h4 { text-align: center; margin-top: 0; }
+.papel .linha { border-bottom: 1px dotted #000; min-width: 120px; display: inline-block; }
+.papel .assinatura { margin-top: 30px; text-align: right; }
+
+footer { text-align: center; font-size: 12px; color: #777; margin-top: 20px; }
+
+/* Na impressão só se vê o documento */
+@media print {
+  header, .exemplos, form, footer, #resultado > button, #resultado h3, #falta, #estado { display: none; }
+  #resultado { border: none; }
+}

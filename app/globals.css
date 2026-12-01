@@ -1,4 +1,4 @@
-/* Estilo simples para o mockup - nada de complicado */
+/* Estilo simples para o mockup - nada de complicado (importado em app/layout.js) */
 
 body {
   font-family: Arial, sans-serif;
@@ -64,9 +64,8 @@ textarea { max-width: 100%; }
 }
 .grelha label { margin: 2px 0; }
 
-/* Campos extra por modalidade: escondidos até serem necessários */
-.extra { display: none; background: #f8f8f8; padding: 5px 10px; }
-.extra.visivel { display: block; }
+/* Campos extra por modalidade (o React só os mostra quando são precisos) */
+.extra { background: #f8f8f8; padding: 5px 10px; }
 
 button {
   padding: 6px 12px;
@@ -119,6 +118,6 @@ footer { text-align: center; font-size: 12px; color: #777; margin-top: 20px; }
 
 /* Na impressão só se vê o documento */
 @media print {
-  header, .exemplos, form, footer, #resultado > button, #resultado h3, #falta, #estado { display: none; }
+  header, .exemplos, form, footer, #resultado > button, #resultado > h2, #resultado > h3, #resultado > p, #falta, #estado { display: none; }
   #resultado { border: none; }
 }

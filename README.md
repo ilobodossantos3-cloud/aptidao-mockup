@@ -1,11 +1,18 @@
 # Mockup – Verificação de Aptidão Laboral (Angola)
 
-Mockup muito simples (HTML + CSS + JavaScript, sem servidor nem bibliotecas) para fazer a triagem da aptidão laboral de um candidato ou trabalhador.
+Mockup simples em **Next.js** para fazer a triagem da aptidão laboral de um candidato ou trabalhador.
 
 > ⚠ É só um mockup de apoio/triagem. **Não substitui** a avaliação presencial do Médico do Trabalho.
 
 ## Como abrir
-Abra o `index.html` no browser (duplo clique). Não é preciso instalar nada.
+Precisa do Node.js 20.9 ou mais recente.
+
+```bash
+npm install
+npm run dev        # abre em http://localhost:3000
+```
+
+Versão de produção: `npm run build` e depois `npm start`.
 
 ## Como usar
 1. Carregue num dos **exemplos rápidos** no topo, ou preencha o formulário à mão:
@@ -18,7 +25,14 @@ Abra o `index.html` no browser (duplo clique). Não é preciso instalar nada.
    - a lista **"O que falta"** (a verde, o que já está em ordem);
    - a **pré-visualização** do Atestado de Aptidão Laboral (Anexo II) e/ou da Ficha de Encaminhamento, que pode imprimir.
 
-Atalho: `index.html#exemplo=2` abre o exemplo 2 já preenchido e verificado.
+Atalho: `http://localhost:3000/?exemplo=2` abre o exemplo 2 já preenchido e verificado.
+
+## Verificar erros
+```bash
+npm run lint       # ESLint com as regras do Next.js
+npm test           # testes das regras (node --test)
+npm run build      # build de produção
+```
 
 ## Regras usadas (Decreto Presidencial n.º 179/24)
 - **Modalidades (art. 27.º):** admissão, periódico, retorno, mudança de função e demissão.
@@ -39,7 +53,10 @@ Atalho: `index.html#exemplo=2` abre o exemplo 2 já preenchido e verificado.
 Simplificações: os feriados não contam no cálculo dos dias úteis e os dados não são guardados.
 
 ## Ficheiros
-- `index.html`: formulário e zona de resultado
-- `style.css`: estilo simples
-- `script.js`: regras, exemplos e pré-visualizações
-- `tirar-screenshots.sh`: tira screenshots dos 4 ecrãs para `screenshots/` (precisa do Google Chrome)
+- `app/page.js`: página principal (lê o `?exemplo=N`)
+- `app/layout.js` e `app/globals.css`: layout e estilo simples
+- `components/Verificador.js`: formulário e resultado (corre no browser)
+- `components/Documentos.js`: pré-visualização do AAL e da Ficha de Encaminhamento
+- `lib/regras.js`: regras do decreto, listas e exemplos (JavaScript puro, sem React)
+- `tests/regras.test.mjs`: testes das regras
+- `tirar-screenshots.sh`: arranca o servidor e tira screenshots dos 4 ecrãs para `screenshots/` (precisa do Google Chrome)

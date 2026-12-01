@@ -1,9 +1,9 @@
 // Testes das regras (correr com: npm test)
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import {
   FORM_VAZIO, avaliar, exemplo, hoje, paraInput, periodicidadeMeses, prepararDados, somarDias,
-} from "../lib/regras.js";
+} from "../src/lib/regras.js";
 
 // Avalia um formulário (em texto, como vem dos inputs)
 const avaliarForm = (f) => avaliar(prepararDados({ ...FORM_VAZIO, ...f }));

@@ -1,18 +1,18 @@
 # Mockup – Verificação de Aptidão Laboral (Angola)
 
-Mockup simples em **Next.js** para fazer a triagem da aptidão laboral de um candidato ou trabalhador.
+Mockup simples em **React** (com **Vite**) para fazer a triagem da aptidão laboral de um candidato ou trabalhador.
 
 > ⚠ É só um mockup de apoio/triagem. **Não substitui** a avaliação presencial do Médico do Trabalho.
 
 ## Como abrir
-Precisa do Node.js 20.9 ou mais recente.
+Precisa do Node.js 20.19 ou mais recente.
 
 ```bash
 npm install
-npm run dev        # abre em http://localhost:3000
+npm run dev        # abre em http://localhost:5173
 ```
 
-Versão de produção: `npm run build` e depois `npm start`.
+Versão de produção: `npm run build` (gera a pasta `dist/`) e depois `npm run preview`.
 
 ## Como usar
 1. Carregue num dos **exemplos rápidos** no topo, ou preencha o formulário à mão:
@@ -25,12 +25,12 @@ Versão de produção: `npm run build` e depois `npm start`.
    - a lista **"O que falta"** (a verde, o que já está em ordem);
    - a **pré-visualização** do Atestado de Aptidão Laboral (Anexo II) e/ou da Ficha de Encaminhamento, que pode imprimir.
 
-Atalho: `http://localhost:3000/?exemplo=2` abre o exemplo 2 já preenchido e verificado.
+Atalho: `http://localhost:5173/?exemplo=2` abre o exemplo 2 já preenchido e verificado.
 
 ## Verificar erros
 ```bash
-npm run lint       # ESLint com as regras do Next.js
-npm test           # testes das regras (node --test)
+npm run lint       # ESLint (JavaScript + React hooks)
+npm test           # testes das regras e da interface (Vitest + jsdom)
 npm run build      # build de produção
 ```
 
@@ -53,10 +53,10 @@ npm run build      # build de produção
 Simplificações: os feriados não contam no cálculo dos dias úteis e os dados não são guardados.
 
 ## Ficheiros
-- `app/page.js`: página principal (lê o `?exemplo=N`)
-- `app/layout.js` e `app/globals.css`: layout e estilo simples
-- `components/Verificador.js`: formulário e resultado (corre no browser)
-- `components/Documentos.js`: pré-visualização do AAL e da Ficha de Encaminhamento
-- `lib/regras.js`: regras do decreto, listas e exemplos (JavaScript puro, sem React)
-- `tests/regras.test.mjs`: testes das regras
-- `tirar-screenshots.sh`: arranca o servidor e tira screenshots dos 4 ecrãs para `screenshots/` (precisa do Google Chrome)
+- `index.html` e `src/main.jsx`: ponto de entrada do Vite/React
+- `src/App.jsx`: página (cabeçalho, formulário, rodapé) e leitura do `?exemplo=N`
+- `src/components/Verificador.jsx`: formulário e resultado
+- `src/components/Documentos.jsx`: pré-visualização do AAL e da Ficha de Encaminhamento
+- `src/lib/regras.js`: regras do decreto, listas e exemplos (JavaScript puro, sem React)
+- `src/index.css`: estilo
+- `tests/`: testes das regras (`regras.test.mjs`) e da interface (`app.test.jsx`)

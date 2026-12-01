@@ -1,6 +1,6 @@
 // Pré-visualizações em "papel": AAL (Anexo II) e Ficha de Encaminhamento
 // (mistura das fichas GMST e Centro Médico SAÚDE 28).
-import { ESPECIALIDADES, NOMES_MODALIDADE, formatar, hoje } from "@/lib/regras";
+import { ESPECIALIDADES, NOMES_MODALIDADE, formatar, hoje } from "../lib/regras.js";
 
 // Caixa de seleção desenhada em texto: ☒ marcada, ☐ vazia
 const caixa = (marcada) => (marcada ? "☒" : "☐");

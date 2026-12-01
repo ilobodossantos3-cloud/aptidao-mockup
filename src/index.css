@@ -1,0 +1,237 @@
+/* Design simples e sóbrio: fundo claro, cartões brancos, um só tom de destaque. */
+
+:root {
+  --fundo: #f5f6f8;
+  --cartao: #ffffff;
+  --borda: #e3e6ea;
+  --texto: #1f2933;
+  --suave: #5f6b7a;
+  --acento: #b3261e;        /* vermelho discreto (lembra a bandeira de Angola) */
+  --acento-escuro: #8f1d17;
+  --raio: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  line-height: 1.45;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.contentor {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---------- Cabeçalho e rodapé ---------- */
+
+.topo {
+  background: var(--cartao);
+  border-top: 4px solid var(--acento);
+  border-bottom: 1px solid var(--borda);
+  padding: 18px 0;
+  margin-bottom: 20px;
+}
+.topo h1 { margin: 0; font-size: 1.5rem; }
+.topo p  { margin: 4px 0 0; color: var(--suave); font-size: 0.95rem; }
+
+.aviso {
+  background: #fff8e6;
+  border: 1px solid #f0dca8;
+  border-radius: var(--raio);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  margin: 0 0 16px;
+}
+
+.rodape {
+  text-align: center;
+  color: var(--suave);
+  font-size: 0.8rem;
+  padding: 24px 16px 32px;
+}
+
+/* ---------- Exemplos rápidos ---------- */
+
+.exemplos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.exemplos > span { color: var(--suave); font-size: 0.9rem; margin-right: 4px; }
+
+/* ---------- Cartões (secções) ---------- */
+
+.cartao {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 18px 20px 20px;
+  margin-bottom: 16px;
+}
+.cartao h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+}
+.numero {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  font-size: 0.85rem;
+  color: var(--suave);
+}
+
+/* ---------- Campos do formulário ---------- */
+
+/* Grelha de 2 colunas (1 coluna em ecrãs pequenos) */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 16px;
+}
+.campo { display: flex; flex-direction: column; gap: 4px; }
+.campo.largo { grid-column: 1 / -1; }
+.campo.alinhado { justify-content: flex-end; padding-bottom: 6px; }
+.campo > span { font-size: 0.85rem; color: var(--suave); }
+
+input[type="text"], input[type="date"], input[type="number"], select, textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cfd4da;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+}
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid rgba(179, 38, 30, 0.25);
+  border-color: var(--acento);
+}
+
+/* Listas de checkboxes */
+.opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 6px 16px;
+}
+.opcoes.tres { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.opcao input { margin-top: 3px; accent-color: var(--acento); }
+
+.separador { border-top: 1px solid var(--borda); margin: 12px 0; }
+.subtitulo { font-size: 0.85rem; color: var(--suave); margin: 14px 0 8px; }
+
+/* ---------- Botões ---------- */
+
+.botao {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid #cfd4da;
+  background: #fff;
+  color: var(--texto);
+  cursor: pointer;
+}
+.botao:hover { background: var(--fundo); }
+.botao.principal {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: #fff;
+  font-size: 1rem;
+  padding: 11px 22px;
+}
+.botao.principal:hover { background: var(--acento-escuro); }
+.botao.ligacao { border-color: transparent; background: none; color: var(--suave); text-decoration: underline; }
+
+.accoes { display: flex; justify-content: flex-end; margin-top: 4px; }
+
+/* ---------- Resultado ---------- */
+
+.resultado h3 {
+  font-size: 0.95rem;
+  margin: 20px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contagem {
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 0 8px;
+  font-size: 0.8rem;
+  color: var(--suave);
+}
+
+/* Faixa do estado: cor suave de fundo + barra à esquerda */
+.estado {
+  border-left: 5px solid;
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+}
+.estado small  { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.8; }
+.estado strong { font-size: 1.15rem; }
+.estado-apto       { background: #e8f5ed; border-color: #1e7d45; color: #145c32; }
+.estado-restricoes { background: #fff5d6; border-color: #b78103; color: #7a5600; }
+.estado-inapto     { background: #fdecea; border-color: #b3261e; color: #8f1d17; }
+.estado-reavaliar  { background: #fff1e6; border-color: #c4540c; color: #8a3a06; }
+.estado-pendente   { background: #eef0f3; border-color: #6b7280; color: #374151; }
+
+/* Lista "O que falta": ✗ em falta, ✓ em ordem */
+.lista { list-style: none; padding: 0; margin: 0; }
+.lista li {
+  position: relative;
+  padding: 6px 0 6px 26px;
+  border-bottom: 1px solid #f0f2f4;
+  font-size: 0.92rem;
+}
+.lista li::before { position: absolute; left: 4px; font-weight: bold; }
+.lista li.falta::before { content: "✗"; color: var(--acento); }
+.lista li.ok { color: #145c32; }
+.lista li.ok::before { content: "✓"; color: #1e7d45; }
+
+.nota { font-size: 0.85rem; color: var(--suave); font-style: italic; }
+
+/* Documento (AAL / Ficha de Encaminhamento) com ar de papel */
+.papel {
+  background: #fff;
+  border: 1px solid #d5d9de;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  padding: 28px 36px;
+  margin: 10px 0 16px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.95rem;
+}
+.papel h4 { text-align: center; margin: 0 0 16px; letter-spacing: 0.03em; }
+.papel .linha { border-bottom: 1px dotted #000; min-width: 120px; display: inline-block; }
+.papel .assinatura { margin-top: 28px; text-align: right; }
+
+/* ---------- Impressão: só os documentos ---------- */
+
+@media print {
+  :root { background: #fff; }
+  .topo, .aviso, .exemplos, form, .rodape,
+  .resultado > h2, .resultado > h3, .estado, .lista, .nota, .resultado .accoes { display: none; }
+  .cartao.resultado { border: none; padding: 0; }
+  .papel { box-shadow: none; border: none; page-break-after: always; }
+}
